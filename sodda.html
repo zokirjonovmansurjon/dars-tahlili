@@ -92,6 +92,9 @@ label.f .live{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
 textarea.note{width:100%;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:66px;resize:vertical;margin-top:12px}
 .sublab{font-size:13px;font-weight:600;color:var(--muted);margin-top:14px;display:block}
 .deptnote{font-size:13px;color:var(--muted);background:var(--accent-soft);border-radius:8px;padding:9px 12px;margin:14px 0 0}
+.dur{display:flex;gap:6px}
+.dur button{flex:1;border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:8px;padding:9px 6px;font-size:13px;font-weight:600}
+.dur button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 .strip{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 .strip .circ{width:52px;height:52px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;
   font-family:var(--display);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;color:var(--muted);flex:none}
@@ -114,16 +117,19 @@ textarea.note{width:100%;font:inherit;color:var(--ink);background:var(--paper);b
   <div class="grid">
     <label class="f">O'qituvchi (F.I.O.) <span class="req">*</span><input id="m-teacher" placeholder="Familiya Ism"></label>
     <label class="f">Fan <span class="req">*</span><select id="m-subject"></select></label>
-    <label class="f">Sinf<input id="m-class" placeholder="7-B"></label>
-    <label class="f">Guruh<input id="m-group" placeholder="1-guruh (bo'linsa)"></label>
+    <label class="f">Sinf yoki guruh<input id="m-class" placeholder="7-B yoki 8/9 junior"></label>
     <label class="f">Sana <span class="req">*</span><input id="m-date" type="date"></label>
     <label class="f">Dars mavzusi<input id="m-topic" placeholder="Dars mavzusi"></label>
     <label class="f">Dars vaqti<input id="m-time" placeholder="3-soat, 10:20"></label>
+    <label class="f">Dars davomiyligi<span class="dur">
+      <button type="button" data-dur="45" aria-pressed="true">1 soat &middot; 45 daq.</button>
+      <button type="button" data-dur="90" aria-pressed="false">2 soat &middot; 45 + 45 daq.</button>
+    </span></label>
     <label class="f">O'quvchilar soni<input id="m-royxat" type="number" min="0" inputmode="numeric"></label>
     <label class="f">Qatnashgan o'quvchi <span class="live" id="l-keldi"></span><input id="m-keldi" type="number" min="0" inputmode="numeric"></label>
     <label class="f">Darsga kirgan metodist<input id="m-method" placeholder="Metodist F.I.O."></label>
   </div>
-  <p class="deptnote">Yo'nalish shu yerda so'ralmaydi: u metodist profilidan olinadi. Matematika metodisti kirsa, matematika varaqasi ochiladi. Dars guruhlarga bo'linib o'tsa, «Guruh» maydonini to'ldiring: «O'quvchilar soni» ham o'sha guruhning soni bo'ladi. U va «Qatnashgan o'quvchi» quyidagi barcha foizlarning asosi &mdash; bir marta yoziladi.</p>
+  <p class="deptnote">Yo'nalish shu yerda so'ralmaydi: u metodist profilidan olinadi. Matematika metodisti kirsa, matematika varaqasi ochiladi. Dars guruhlarga bo'linib o'tsa, «Sinf yoki guruh» maydoniga guruh nomini yozing (masalan 8/9 junior): «O'quvchilar soni» ham o'sha guruhning soni bo'ladi. U va «Qatnashgan o'quvchi» quyidagi barcha foizlarning asosi &mdash; bir marta yoziladi.</p>
 </section>
 
 <style>
@@ -333,7 +339,8 @@ var BASE_YN = [
 ];
 
 var TIL_NUM = [
- ["t_til","O'rganilayotgan tilda o'tgan vaqt","daqiqa hisobida",null,[30,20],false,
+ ["t_daqiqa","Dars davomiyligi","daqiqa",null,null,false,"","",true],
+ ["t_til","O'rganilayotgan tilda o'tgan vaqt","daqiqa hisobida","t_daqiqa",[70,40],false,
    "Dars asosan o'rganilayotgan tilda o'tdi","Ko'rsatma va savollarni ham o'rganilayotgan tilda berish."],
  ["t_gap","Og'zaki gapirgan o'quvchi","kamida bitta to'liq gap aytdi","keldi",[70,40],false,
    "Ko'pchilik o'quvchi og'zaki gapirdi","Juftlikda 2 daqiqalik gapirish mashqini kiritish: hamma gapiradi."],
@@ -389,6 +396,7 @@ var DEPT = {
 var N = {};
 var Y = {};
 var dirty = {xul:false, good:false, tip:false};
+var DUR = 45;
 var CUR = "matematika";
 
 var $ = function(id){ return document.getElementById(id) };
@@ -444,13 +452,10 @@ function dateText(){
   if(p.length !== 3) return v;
   return (+p[2]) + "-" + OYLAR[(+p[1]) - 1] + ", " + p[0];
 }
-function sinfText(){
-  var c = $("m-class").value.trim(), g = $("m-group").value.trim();
-  return c && g ? c + " / " + g : (c || g);
-}
+function sinfText(){ return $("m-class").value.trim() }
 function metaText(){
   var t = $("m-time").value.trim();
-  return $("m-subject").value + " · " + (sinfText() || "sinf ko'rsatilmagan") + " · " + dateText() + (t ? " · " + t : "")
+  return $("m-subject").value + " · " + (sinfText() || "sinf ko'rsatilmagan") + " · " + dateText() + (t ? " · " + t : "") + " · " + (DUR === 90 ? "2 soat" : "1 soat")
     + " · mavzu: " + ($("m-topic").value.trim() || "ko'rsatilmagan")
     + " · tahlilchi: " + ($("m-method").value.trim() || "—");
 }
@@ -470,9 +475,8 @@ function collect(){
 }
 function makeXulosa(){
   var sc = score(), g = grade(sc.pct), c = collect();
-  var grp = $("m-group").value.trim();
-  var s = ($("m-teacher").value.trim() || "O'qituvchi") + "ning " + ($("m-class").value.trim() || "—")
-    + " sinfida" + (grp ? " (" + grp + ")" : "") + " «"
+  var s = ($("m-teacher").value.trim() || "O'qituvchi") + "ning " + (sinfText() || "—")
+    + " sinfida «"
     + ($("m-topic").value.trim() || "mavzu ko'rsatilmagan") + "» mavzusidagi " + $("m-subject").value.toLowerCase()
     + " darsi " + dateText() + " kuni kuzatildi: " + sc.pct + "% — " + g[0].toLowerCase() + ".";
   if(N.keldi != null && N.royxat) s += " Darsda " + N.royxat + " o'quvchidan " + N.keldi + " tasi qatnashdi"
@@ -566,6 +570,13 @@ document.querySelectorAll("button[data-dept]").forEach(function(b){
   };
 });
 $("m-subject").addEventListener("change", function(){ if(!dirty.xul) autoFill() });
+document.querySelectorAll("button[data-dur]").forEach(function(b){
+  b.onclick = function(){
+    DUR = +b.dataset.dur; N.t_daqiqa = DUR;
+    document.querySelectorAll("button[data-dur]").forEach(function(x){ x.setAttribute("aria-pressed", +x.dataset.dur === DUR) });
+    refreshNums(); drawSummary();
+  };
+});
 ["royxat","keldi"].forEach(function(k){
   $("m-"+k).addEventListener("input", function(){
     N[k] = this.value === "" ? null : Math.max(0, parseInt(this.value, 10) || 0);
@@ -587,7 +598,7 @@ $("yns").addEventListener("click", function(e){
 document.querySelectorAll("button[data-re]").forEach(function(b){
   b.onclick = function(){ autoFill(b.dataset.re) };
 });
-["m-teacher","m-class","m-group","m-topic","m-date","m-time","m-method"].forEach(function(id){
+["m-teacher","m-class","m-topic","m-date","m-time","m-method"].forEach(function(id){
   $(id).addEventListener("input", function(){ if(!dirty.xul) autoFill(); drawSummary() });
 });
 
@@ -770,6 +781,7 @@ if(window.claude && window.claude.use){
   var d = new Date(), p = function(n){ return (n < 10 ? "0" : "") + n };
   $("m-date").value = d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate());
 })();
+N.t_daqiqa = DUR;
 drawForm();
 </script>
 </body>
