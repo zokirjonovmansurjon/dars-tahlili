@@ -295,6 +295,7 @@ textarea.note{width:100%;font:inherit;color:var(--ink);background:var(--paper);b
     <button class="ghost" id="btn-png">PNG saqlash</button>
     <button class="ghost" id="btn-pdf">PDF saqlash</button>
     <button class="ghost" id="btn-print" hidden>Chop etish</button>
+    <button class="ghost" id="btn-tg" hidden>Telegramga yuborish</button>
     <button class="ghost" id="btn-copy">Matnni nusxalash</button>
   </div>
 </div>
@@ -691,9 +692,8 @@ $("btn-png").onclick = function(){
     return saveFile(fileName("png"), blob);
   }).then(function(){ msg("PNG saqlandi.") }, function(e){ msg(errText(e)) });
 };
-$("btn-pdf").onclick = function(){
-  msg("PDF tayyorlanmoqda…");
-  shoot().then(function(cv){
+function makePdf(){
+  return shoot().then(function(cv){
     var img = cv.toDataURL("image/jpeg", 0.92);
     var pdf = new window.jspdf.jsPDF({unit: "mm", format: "a4", orientation: "portrait"});
     var m = 8, pw = 210, ph = 297, iw = pw - 2*m, ih = cv.height * iw / cv.width, step = ph - 2*m, y = 0, first = true;
@@ -702,14 +702,60 @@ $("btn-pdf").onclick = function(){
       pdf.addImage(img, "JPEG", m, m - y, iw, ih);
       y += step; first = false;
     }
-    return saveFile(fileName("pdf"), pdf.output("blob"));
-  }).then(function(){ msg("PDF saqlandi.") }, function(e){ msg(errText(e)) });
+    return pdf.output("blob");
+  });
+}
+$("btn-pdf").onclick = function(){
+  msg("PDF tayyorlanmoqda…");
+  makePdf().then(function(blob){ return saveFile(fileName("pdf"), blob) })
+    .then(function(){ msg("PDF saqlandi.") }, function(e){ msg(errText(e)) });
 };
+
+/* Telegram: PDF serverdagi funksiyaga boradi, u yerdan botga. Token sahifada yo'q. */
+function toBase64(blob){
+  return new Promise(function(res, rej){
+    var fr = new FileReader();
+    fr.onload = function(){ res(String(fr.result).split(",")[1]) };
+    fr.onerror = function(){ rej(new Error("fayl o'qilmadi")) };
+    fr.readAsDataURL(blob);
+  });
+}
+function sendTelegram(){
+  var b = $("btn-tg"), sc = score();
+  b.disabled = true;
+  msg("PDF tayyorlanmoqda…");
+  makePdf().then(function(blob){
+    msg("Telegramga yuborilmoqda…");
+    return toBase64(blob);
+  }).then(function(b64){
+    return fetch("/api/send-telegram", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        filename: fileName("pdf"),
+        pdfBase64: b64,
+        caption: ($("m-teacher").value.trim() || "O'qituvchi") + " — " + dep().name + "\n"
+          + metaText() + "\n" + (sc.done ? sc.pct + "% · " + grade(sc.pct)[0] : "baholanmagan")
+      })
+    });
+  }).then(function(r){
+    return r.json().catch(function(){ return {ok:false, error:"server javobi tushunarsiz"} });
+  }).then(function(j){
+    if(j && j.ok){ msg("Telegramga yuborildi."); b.textContent = "Yuborildi ✓" }
+    else{ msg("Yuborilmadi: " + ((j && j.error) || "noma'lum xato")) }
+  }).catch(function(){
+    msg("Yuborilmadi: serverga ulanib bo'lmadi.");
+  }).then(function(){
+    setTimeout(function(){ b.disabled = false; b.textContent = "Telegramga yuborish" }, 2500);
+  });
+}
 if(window.claude && window.claude.use){
   window.claude.use("downloads").then(function(d){ if(d) downloads = d }, function(){});
 }else{
   $("btn-print").hidden = false;
   $("btn-print").onclick = function(){ window.print() };
+  $("btn-tg").hidden = false;
+  $("btn-tg").onclick = sendTelegram;
 }
 /* Sana bugungi kun bilan ochiladi */
 (function(){
