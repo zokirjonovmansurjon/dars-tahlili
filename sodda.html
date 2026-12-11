@@ -115,6 +115,7 @@ textarea.note{width:100%;font:inherit;color:var(--ink);background:var(--paper);b
     <label class="f">O'qituvchi (F.I.O.) <span class="req">*</span><input id="m-teacher" placeholder="Familiya Ism"></label>
     <label class="f">Fan <span class="req">*</span><select id="m-subject"></select></label>
     <label class="f">Sinf<input id="m-class" placeholder="7-B"></label>
+    <label class="f">Guruh<input id="m-group" placeholder="1-guruh (bo'linsa)"></label>
     <label class="f">Sana <span class="req">*</span><input id="m-date" type="date"></label>
     <label class="f">Dars mavzusi<input id="m-topic" placeholder="Dars mavzusi"></label>
     <label class="f">Dars vaqti<input id="m-time" placeholder="3-soat, 10:20"></label>
@@ -122,7 +123,7 @@ textarea.note{width:100%;font:inherit;color:var(--ink);background:var(--paper);b
     <label class="f">Qatnashgan o'quvchi <span class="live" id="l-keldi"></span><input id="m-keldi" type="number" min="0" inputmode="numeric"></label>
     <label class="f">Darsga kirgan metodist<input id="m-method" placeholder="Metodist F.I.O."></label>
   </div>
-  <p class="deptnote">Yo'nalish shu yerda so'ralmaydi: u metodist profilidan olinadi. Matematika metodisti kirsa, matematika varaqasi ochiladi. «O'quvchilar soni» va «Qatnashgan o'quvchi» quyidagi barcha foizlarning asosi &mdash; bir marta yoziladi.</p>
+  <p class="deptnote">Yo'nalish shu yerda so'ralmaydi: u metodist profilidan olinadi. Matematika metodisti kirsa, matematika varaqasi ochiladi. Dars guruhlarga bo'linib o'tsa, «Guruh» maydonini to'ldiring: «O'quvchilar soni» ham o'sha guruhning soni bo'ladi. U va «Qatnashgan o'quvchi» quyidagi barcha foizlarning asosi &mdash; bir marta yoziladi.</p>
 </section>
 
 <style>
@@ -443,9 +444,13 @@ function dateText(){
   if(p.length !== 3) return v;
   return (+p[2]) + "-" + OYLAR[(+p[1]) - 1] + ", " + p[0];
 }
+function sinfText(){
+  var c = $("m-class").value.trim(), g = $("m-group").value.trim();
+  return c && g ? c + " / " + g : (c || g);
+}
 function metaText(){
   var t = $("m-time").value.trim();
-  return $("m-subject").value + " · " + $("m-class").value + " · " + dateText() + (t ? " · " + t : "")
+  return $("m-subject").value + " · " + (sinfText() || "sinf ko'rsatilmagan") + " · " + dateText() + (t ? " · " + t : "")
     + " · mavzu: " + ($("m-topic").value.trim() || "ko'rsatilmagan")
     + " · tahlilchi: " + ($("m-method").value.trim() || "—");
 }
@@ -465,7 +470,9 @@ function collect(){
 }
 function makeXulosa(){
   var sc = score(), g = grade(sc.pct), c = collect();
-  var s = ($("m-teacher").value.trim() || "O'qituvchi") + "ning " + $("m-class").value + " sinfdagi «"
+  var grp = $("m-group").value.trim();
+  var s = ($("m-teacher").value.trim() || "O'qituvchi") + "ning " + ($("m-class").value.trim() || "—")
+    + " sinfida" + (grp ? " (" + grp + ")" : "") + " «"
     + ($("m-topic").value.trim() || "mavzu ko'rsatilmagan") + "» mavzusidagi " + $("m-subject").value.toLowerCase()
     + " darsi " + dateText() + " kuni kuzatildi: " + sc.pct + "% — " + g[0].toLowerCase() + ".";
   if(N.keldi != null && N.royxat) s += " Darsda " + N.royxat + " o'quvchidan " + N.keldi + " tasi qatnashdi"
@@ -543,7 +550,7 @@ function drawSummary(){
   $("s-pct").style.borderColor = sc.done ? g[1] : "var(--line)";
   $("s-name").textContent = $("m-teacher").value.trim() || "O'qituvchi kiritilmagan";
   var dn = dep().name, fn = $("m-subject").value;
-  $("s-sub").textContent = [dn === fn ? fn : dn + " · " + fn, $("m-class").value.trim(), dateText()]
+  $("s-sub").textContent = [dn === fn ? fn : dn + " · " + fn, sinfText(), dateText()]
     .filter(function(x){ return x }).join(" · ");
   $("s-grade").textContent = sc.done ? g[0] : "Baholanmagan";
   $("s-grade").style.color = sc.done ? g[1] : "var(--muted)";
@@ -580,7 +587,7 @@ $("yns").addEventListener("click", function(e){
 document.querySelectorAll("button[data-re]").forEach(function(b){
   b.onclick = function(){ autoFill(b.dataset.re) };
 });
-["m-teacher","m-class","m-topic","m-date","m-time","m-method"].forEach(function(id){
+["m-teacher","m-class","m-group","m-topic","m-date","m-time","m-method"].forEach(function(id){
   $(id).addEventListener("input", function(){ if(!dirty.xul) autoFill(); drawSummary() });
 });
 
@@ -657,7 +664,7 @@ $("btn-copy").onclick = function(){
 /* ---- PDF va PNG ---- */
 var downloads = null;
 function fileName(ext){
-  var s = ($("m-date").value || "sana") + "_" + ($("m-teacher").value.trim() || "oqituvchi") + "_" + ($("m-class").value.trim() || "sinf");
+  var s = ($("m-date").value || "sana") + "_" + ($("m-teacher").value.trim() || "oqituvchi") + "_" + (sinfText() || "sinf");
   return s.replace(/[^A-Za-z0-9_.\- ]/g, "").replace(/\s+/g, "-") + "_dars-tahlili." + ext;
 }
 function msg(t){ $("dl-msg").textContent = t }
