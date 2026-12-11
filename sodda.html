@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sodda dars tahlili</title>
+<meta name="claude:search" content="Dars tahlilining soddalashtirilgan namunasi, har bir yo'nalish uchun alohida: matematika, ingliz va rus tili, boshlang'ich sinf, informatika. Metodist faqat aniq raqamlarni yozadi va Ha yoki Yo'q belgilarini bosadi; mavhum savol yo'q. Ball va xulosa o'zi hisoblanadi, natijani PDF yoki PNG qilib saqlash va qo'lda yozish uchun bo'sh qatorlar bor. Maktab metodistlari uchun dars kuzatuv varaqasi, o'zbek tilida.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: bitta ustun, 920px. Ma'lumot -> raqam -> Ha/Yo'q -> xulosa -> A4 varaq */
+:root{
+  --paper:#f4f6f8; --card:#fff; --ink:#15202b; --muted:#5c6b7a; --line:#dce3ea;
+  --accent:#27496d; --accent-soft:#e8eef4; --ok:#1f7a4d; --mid:#9c6206; --bad:#b3261e;
+  --display:"Bitter",Georgia,serif; --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0f141a; --card:#171f28; --ink:#e8eef4; --muted:#95a5b6; --line:#27323f;
+  --accent:#8bb8da; --accent-soft:#1d2a36; --ok:#4fb782; --mid:#d59b3c; --bad:#e8786c;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#0f141a; --card:#171f28; --ink:#e8eef4; --muted:#95a5b6; --line:#27323f;
+  --accent:#8bb8da; --accent-soft:#1d2a36; --ok:#4fb782; --mid:#d59b3c; --bad:#e8786c;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+.wrap{max-width:920px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:18px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.top h1{font-size:26px;font-weight:700;letter-spacing:-.01em}
+.top p{margin:4px 0 0;color:var(--muted);font-size:14px;max-width:56ch}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{border:0;background:none;color:var(--muted);padding:8px 14px;border-radius:7px;font-weight:600;font-size:14px}
+.seg button[aria-selected="true"]{background:var(--accent);color:#fff}
+.heads{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg.small button{padding:7px 11px;font-size:13px}
+.seg.small button[aria-pressed="true"]{background:var(--accent);color:#fff}
+#deptbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+#deptbar .lbl{font-size:12.5px;color:var(--muted);margin-right:4px}
+#deptbar button{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:5px 13px;font-size:13px;font-weight:600}
+#deptbar button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+</style>
+<header class="top" id="pagetop">
+  <div>
+    <h1>Sodda dars tahlili</h1>
+    <p>O'lchanadigani raqam bilan, o'lchanmaydigani Ha&nbsp;/&nbsp;Yo'q bilan. Mavhum savol, uzun ro'yxat va belgilash kataklari yo'q.</p>
+  </div>
+  <div class="heads">
+    <div class="seg" role="tablist" aria-label="Ko'rinish">
+      <button id="tab-form" role="tab" aria-selected="true">1 &middot; To'ldirish</button>
+      <button id="tab-res" role="tab" aria-selected="false">2 &middot; Natija</button>
+    </div>
+    <div class="seg small" id="themebar" aria-label="Tema">
+      <button type="button" data-th="light" aria-pressed="false">Yorug'</button>
+      <button type="button" data-th="dark" aria-pressed="false">Qorong'u</button>
+      <button type="button" data-th="auto" aria-pressed="true">Tizim</button>
+    </div>
+  </div>
+</header>
+<div id="deptbar">
+  <span class="lbl">Namunani ko'rish:</span>
+  <button type="button" data-dept="matematika" aria-pressed="true">Matematika</button>
+  <button type="button" data-dept="ingliz" aria-pressed="false">Ingliz tili</button>
+  <button type="button" data-dept="rus" aria-pressed="false">Rus tili</button>
+  <button type="button" data-dept="boshlangich" aria-pressed="false">Boshlang'ich sinf</button>
+  <button type="button" data-dept="it" aria-pressed="false">IT</button>
+  <button type="button" data-dept="umumiy" aria-pressed="false">Boshqa fanlar</button>
+</div>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card>h2{font-size:17px;font-weight:600;margin-bottom:2px}
+.card>.hint{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:13px}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--muted)}
+label.f input,label.f select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-weight:400}
+label.f .req{color:var(--bad)}
+label.f .live{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+textarea.note{width:100%;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:66px;resize:vertical;margin-top:12px}
+.sublab{font-size:13px;font-weight:600;color:var(--muted);margin-top:14px;display:block}
+.deptnote{font-size:13px;color:var(--muted);background:var(--accent-soft);border-radius:8px;padding:9px 12px;margin:14px 0 0}
+.strip{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.strip .circ{width:52px;height:52px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;
+  font-family:var(--display);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;color:var(--muted);flex:none}
+.strip .who2{margin-right:auto;min-width:0}
+.strip .who2 b{display:block;font-size:16px;font-weight:600}
+.strip .who2 span{color:var(--muted);font-size:13px}
+.strip .st-right{text-align:right}
+.strip .st-right b{display:block;font-size:14px;font-weight:600}
+.strip .st-right span{color:var(--muted);font-size:13px}
+</style>
+<section class="card strip" id="strip">
+  <div class="circ" id="s-pct">&mdash;</div>
+  <div class="who2"><b id="s-name">O'qituvchi kiritilmagan</b><span id="s-sub"></span></div>
+  <div class="st-right"><b id="s-grade">Baholanmagan</b><span id="s-count">0 band</span></div>
+</section>
+
+<section class="card" id="sec-meta">
+  <h2>Asosiy ma'lumotlar</h2>
+  <p class="hint">Yulduzchali maydonlar majburiy. Boshqasi &mdash; faqat shu yettita.</p>
+  <div class="grid">
+    <label class="f">O'qituvchi (F.I.O.) <span class="req">*</span><input id="m-teacher" placeholder="Familiya Ism" value="Karimova Dilnoza"></label>
+    <label class="f">Fan <span class="req">*</span><select id="m-subject"></select></label>
+    <label class="f">Sinf<input id="m-class" placeholder="7-B" value="7-B"></label>
+    <label class="f">Sana <span class="req">*</span><input id="m-date" type="date" value="2026-11-07"></label>
+    <label class="f">Dars mavzusi<input id="m-topic" value="Tenglamalar"></label>
+    <label class="f">Dars vaqti<input id="m-time" placeholder="3-soat, 10:20" value="3-soat, 10:20"></label>
+    <label class="f">O'quvchilar soni<input id="m-royxat" type="number" min="0" inputmode="numeric" value="24"></label>
+    <label class="f">Qatnashgan o'quvchi <span class="live" id="l-keldi"></span><input id="m-keldi" type="number" min="0" inputmode="numeric" value="20"></label>
+    <label class="f">Darsga kirgan metodist<input id="m-method" value="Matematika metodisti"></label>
+  </div>
+  <p class="deptnote">Yo'nalish shu yerda so'ralmaydi: u metodist profilidan olinadi. Matematika metodisti kirsa, matematika varaqasi ochiladi. «O'quvchilar soni» va «Qatnashgan o'quvchi» quyidagi barcha foizlarning asosi &mdash; bir marta yoziladi.</p>
+</section>
+
+<style>
+#sec-num table{width:100%;border-collapse:collapse}
+#sec-num th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:0 0 8px}
+#sec-num th.r,#sec-num td.r{text-align:right}
+#sec-num td{border-top:1px solid var(--line);padding:10px 0;font-size:15px;vertical-align:middle}
+#sec-num td.lab b{font-weight:600;display:block}
+#sec-num td.lab span{color:var(--muted);font-size:13px}
+#sec-num input{font:inherit;font-variant-numeric:tabular-nums;width:72px;text-align:right;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+#sec-num .of{color:var(--muted);font-size:13px;white-space:nowrap}
+#sec-num .pc{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sep td{padding-top:16px!important;border-top:0!important}
+.sep span{font-family:var(--display);font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.seplab{font-family:var(--display);font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);display:block;margin:16px 0 2px}
+@media (max-width:560px){#sec-num .of{display:none}#sec-num input{width:62px}}
+</style>
+<section class="card" id="sec-num">
+  <h2>Aniq raqamlar</h2>
+  <p class="hint">Metodist darsda sanab yozadi. Foiz va baho o'zi chiqadi.</p>
+  <table>
+    <thead><tr><th>Ko'rsatkich</th><th class="r">Soni</th><th class="r">Foiz</th></tr></thead>
+    <tbody id="nums"></tbody>
+  </table>
+  <span class="sublab">Raqamlar bo'yicha izoh (kim, nima uchun &mdash; qo'lda yozasiz)</span>
+  <textarea class="note" id="n-note" placeholder="Masalan: 2 o'quvchi qo'ng'iroqdan 4 daqiqa keyin kirdi; 3 o'quvchida daftar yo'q edi."></textarea>
+</section>
+
+<style>
+#sec-yn .ynrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line)}
+#sec-yn .ynrow.first{border-top:0}
+#sec-yn .ynrow>span{font-weight:500}
+.yn{display:flex;gap:6px}
+.yn button{border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:8px;padding:8px 16px;font-size:14px;font-weight:600;min-width:72px}
+.yn button[aria-pressed="true"][data-v="2"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.yn button[aria-pressed="true"][data-v="0"]{background:var(--bad);border-color:var(--bad);color:#fff}
+</style>
+<section class="card" id="sec-yn">
+  <h2>Ha yoki Yo'q</h2>
+  <p class="hint">Bir ko'rishda aniq bo'ladigan narsalar. O'rtasi yo'q.</p>
+  <div id="yns"></div>
+</section>
+
+<style>
+#sec-sum h3{font-size:14px;font-weight:600;margin:0 0 6px}
+#sec-sum textarea{width:100%;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical}
+#t-xul{min-height:88px}
+#t-good,#t-tip{min-height:104px}
+#t-extra{min-height:76px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.relab{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.relab button{border:0;background:none;color:var(--accent);font-size:13px;font-weight:600;padding:0;text-decoration:underline}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.bar .big{font-family:var(--display);font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.bar .done{color:var(--muted);font-size:13.5px;margin-right:auto}
+.go{border:0;background:var(--accent);color:#fff;border-radius:9px;padding:11px 18px;font-weight:600}
+.ghost{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:11px 16px;font-weight:600}
+.check{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);margin-top:12px}
+@media (max-width:620px){.two{grid-template-columns:1fr}}
+</style>
+<section class="card" id="sec-sum">
+  <h2>Xulosa</h2>
+  <p class="hint">Raqam va javoblardan o'zi yozildi. Ustiga qo'lda yozsangiz, o'zi endi o'zgartirmaydi.</p>
+  <div class="relab"><h3>Umumiy xulosa</h3><button type="button" data-re="xul">qaytadan yozdirish</button></div>
+  <textarea id="t-xul"></textarea>
+  <div class="two">
+    <div>
+      <div class="relab"><h3>Nimasi yaxshi bo'ldi</h3><button type="button" data-re="good">qaytadan</button></div>
+      <textarea id="t-good"></textarea>
+    </div>
+    <div>
+      <div class="relab"><h3>Keyingi darsda</h3><button type="button" data-re="tip">qaytadan</button></div>
+      <textarea id="t-tip"></textarea>
+    </div>
+  </div>
+  <span class="sublab">Qo'shimcha ma'lumot (metodist o'zi yozadi)</span>
+  <textarea id="t-extra" placeholder="Bo'sh qoldirsangiz, varaqda qo'lda yozish uchun chiziqlar chiqadi."></textarea>
+  <label class="check"><input type="checkbox" id="c-lines" checked> Varaqda qo'lda yozish uchun bo'sh chiziqlar qoldirilsin</label>
+  <div class="bar">
+    <span class="done" id="done-txt"></span>
+    <span class="big" id="score-txt">&mdash;</span>
+    <button class="go" id="btn-show">Natijani ko'rish &rarr;</button>
+  </div>
+</section>
+
+<style>
+#view-res{display:none;flex-direction:column;gap:14px}
+#paper{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px}
+#paper.shot{--card:#fff;--paper:#fff;--ink:#15202b;--muted:#5c6b7a;--line:#dce3ea;--accent:#27496d;--accent-soft:#e8eef4;--ok:#1f7a4d;--mid:#9c6206;--bad:#b3261e;background:#fff;border:0;border-radius:0;color:#15202b;width:800px}
+.who{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--accent);padding-bottom:14px}
+.who .kicker{font-family:var(--display);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.who h2{font-size:22px;font-weight:700;margin-top:4px}
+.who .meta{color:var(--muted);font-size:13.5px;margin-top:3px;max-width:52ch}
+.scorebox{text-align:right}
+.scorebox .pct{font-family:var(--display);font-size:40px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px;color:#fff}
+.track{height:7px;border-radius:4px;background:var(--accent-soft);margin-top:14px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:4px}
+.rh{font-family:var(--display);font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:20px 0 6px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:9px}
+.fig{border:1px solid var(--line);border-radius:10px;padding:9px 11px;border-left:4px solid var(--line)}
+.fig b{font-family:var(--display);font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;display:block}
+.fig span{color:var(--muted);font-size:12.5px;display:block}
+.flags{display:flex;flex-wrap:wrap;gap:7px}
+.flag{font-size:12.5px;font-weight:600;border-radius:999px;padding:5px 11px;border:1px solid var(--line)}
+.blk{border:1px solid var(--line);border-radius:10px;padding:13px 15px}
+.blk.g{border-left:4px solid var(--ok)}
+.blk.t{border-left:4px solid var(--mid)}
+.blk h4{font-size:13.5px;font-weight:600;margin:0 0 7px;font-family:var(--body)}
+.blk ul{margin:0;padding-left:17px;display:flex;flex-direction:column;gap:5px;font-size:14px}
+.blk p{margin:0;font-size:14px;white-space:pre-wrap}
+.two-blk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.wline{height:26px;border-bottom:1px dashed var(--muted);opacity:.55}
+.sign{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:24px;font-size:12.5px;color:var(--muted)}
+.sign div{border-top:1px solid var(--ink);padding-top:5px}
+.note{color:var(--muted);font-size:13.5px;background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:14px;margin:0}
+#dl-msg{font-size:13.5px;color:var(--muted);margin-right:auto}
+@media (max-width:620px){.two-blk{grid-template-columns:1fr}.sign{grid-template-columns:1fr;gap:18px}.scorebox{text-align:left}}
+@media print{
+  body{background:#fff}
+  #pagetop,#deptbar,#strip,#sec-meta,#sec-num,#sec-yn,#sec-sum,#res-bar,#res-note{display:none!important}
+  #view-res{display:flex!important}
+  #paper{border:0;padding:0}
+}
+</style>
+<div id="view-res">
+  <section id="paper">
+    <div class="who">
+      <div>
+        <div class="kicker" id="r-kicker">Dars tahlili</div>
+        <h2 id="r-teacher"></h2>
+        <div class="meta" id="r-meta"></div>
+      </div>
+      <div class="scorebox">
+        <div class="pct" id="r-pct"></div>
+        <span class="pill" id="r-pill"></span>
+      </div>
+    </div>
+    <div class="track"><i id="r-track"></i></div>
+
+    <h3 class="rh">Raqamlar</h3>
+    <div class="figs" id="r-figs"></div>
+    <div id="r-nnote"></div>
+
+    <h3 class="rh">Belgilar</h3>
+    <div class="flags" id="r-flags"></div>
+
+    <h3 class="rh">Xulosa</h3>
+    <div class="blk"><p id="r-xul"></p></div>
+    <div class="two-blk">
+      <div class="blk g"><h4>Nimasi yaxshi bo'ldi</h4><ul id="r-good"></ul></div>
+      <div class="blk t"><h4>Keyingi darsda</h4><ul id="r-tip"></ul></div>
+    </div>
+
+    <h3 class="rh">Qo'shimcha ma'lumot</h3>
+    <div class="blk" id="r-extra"></div>
+
+    <h3 class="rh">O'qituvchining izohi</h3>
+    <div class="blk" id="r-tnote"></div>
+
+    <div class="sign">
+      <div>Tanishdim: <span id="r-sign"></span><br>imzo, sana</div>
+      <div>Darsga kirdi: <span id="r-sign2"></span><br>imzo, sana</div>
+    </div>
+  </section>
+  <p class="note" id="res-note">Shu bir varaq o'qituvchiga beriladi va arxivga tushadi. Rasmiy 25 bandli blank fonda shu javoblardan to'ldirilib saqlanadi, u faqat tekshiruv uchun ochiladi.</p>
+  <div class="bar" id="res-bar">
+    <span id="dl-msg"></span>
+    <button class="ghost" id="btn-back">&larr; To'ldirishga qaytish</button>
+    <button class="ghost" id="btn-png">PNG saqlash</button>
+    <button class="ghost" id="btn-pdf">PDF saqlash</button>
+    <button class="ghost" id="btn-print" hidden>Chop etish</button>
+    <button class="ghost" id="btn-copy">Matnni nusxalash</button>
+  </div>
+</div>
+
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+/* RAQAM: id, nom, izoh, asos (boshqa raqam id yoki null), [yaxshi,o'rta], kamroq yaxshimi, kuchli tomon, tavsiya, asosiy ma'lumotdami */
+var BASE_NUM = [
+ ["royxat","Ro'yxatda","sinf bo'yicha jami",null,null,false,"","",true],
+ ["keldi","Darsda qatnashgan","xonada o'tirgan","royxat",[90,75],false,
+   "Darsga qatnashuv yuqori","Qatnashmagan o'quvchilar sababini sinf rahbari bilan aniqlash.",true],
+ ["kech","Kech kirgan","qo'ng'iroqdan keyin kirdi","royxat",[0,10],true,
+   "Hamma qo'ng'iroqqa qadar joyida edi","Kech kirganlarni dars boshida bir marta belgilab, eshik oldida ushlab turmaslik."],
+ ["qurol","O'quv quroli to'liq","darslik, daftar, qalam bor","keldi",[90,70],false,
+   "O'quvchilar darsga qurol bilan keldi","Kitob-daftari yo'q o'quvchilarni ro'yxatga olib, ota-onaga bir xabar yozish."],
+ ["uyvaz","Uy vazifasini bajargan","daftari tekshirilgan","keldi",[85,60],false,
+   "Uy vazifasini ko'pchilik bajarib kelgan","Uy vazifasini dars boshida 3 daqiqada ko'z bilan tekshirib o'tish."],
+ ["faol","Faol ishlagan","javob berdi yoki topshiriq bajardi","keldi",[70,40],false,
+   "Sinfning ko'pchiligi darsda ishladi","Juftlikda ishlash bilan hammani jalb qilish: faqat qo'l ko'targanlardan so'ramaslik."],
+ ["doska","Doskada ishlagan","doskaga chiqdi yoki og'zaki javob berdi","keldi",null,false,"",""],
+ ["togri","Yakuniy topshiriqni to'g'ri bajargan","dars oxiridagi tekshiruv","keldi",[75,50],false,
+   "Dars oxirida natija tekshirildi va ko'pchilik tushundi","Dars oxirida 3 daqiqalik yozma topshiriq berib, natijani sanab chiqish."]
+];
+var BASE_YN = [
+ ["mavzu","Dars mavzusi aytildi","Mavzu aytildi","Dars boshida mavzuni doskaga yozish."],
+ ["maqsad","Dars maqsadi e'lon qilindi","Maqsad e'lon qilindi","Maqsadni bitta jumlada aytish: «Bugun ... ni o'rganamiz»."],
+ ["uyvTek","Uy vazifasi tekshirildi","Uy vazifasi tekshirildi","Uy vazifasini tekshirishni dars rejasiga alohida bosqich qilib kiritish."],
+ ["uyvBer","Yangi uy vazifasi berildi va tushuntirildi","Uy vazifasi tushuntirib berildi","Uy vazifasini qo'ng'iroqdan oldin, bitta namuna bilan berish."],
+ ["vaqtBosh","Dars qo'ng'iroq bilan boshlandi","Dars o'z vaqtida boshlandi","Darsni qo'ng'iroq bilan boshlash: tashkiliy qismga 2 daqiqa."],
+ ["vaqtYak","Dars xulosa bilan, qo'ng'iroqdan oldin yakunlandi","Dars o'z vaqtida yakunlandi","Oxirgi 5 daqiqani xulosa va uy vazifasiga ajratish."],
+ ["baho","Qo'yilgan baholar izohlab aytildi","Baholar izoh bilan qo'yildi","Baho qo'yganda «nima uchun shu baho»ni bir jumlada aytish."]
+];
+
+var TIL_NUM = [
+ ["t_til","O'rganilayotgan tilda o'tgan vaqt","daqiqa hisobida",null,[30,20],false,
+   "Dars asosan o'rganilayotgan tilda o'tdi","Ko'rsatma va savollarni ham o'rganilayotgan tilda berish."],
+ ["t_gap","Og'zaki gapirgan o'quvchi","kamida bitta to'liq gap aytdi","keldi",[70,40],false,
+   "Ko'pchilik o'quvchi og'zaki gapirdi","Juftlikda 2 daqiqalik gapirish mashqini kiritish: hamma gapiradi."],
+ ["t_soz","Yangi so'z yoki ibora","darsda kiritilgani",null,null,false,"",""]
+];
+var TIL_YN = [
+ ["t_audio","Audio yoki video material ishlatildi","Audio yoki video material bor edi","Darsga 2-3 daqiqalik tinglash materialini qo'shish."],
+ ["t_kors","Ko'rsatmalar o'rganilayotgan tilda berildi","Ko'rsatmalar chet tilida berildi","Oddiy ko'rsatmalarni (open your books, work in pairs) ona tilisiz berish."]
+];
+var DEPT = {
+  matematika: {name:"Matematika", fanlar:["Matematika","Algebra","Geometriya"],
+    nums:[
+      ["m_yech","Mustaqil masala yechgan","daftarida o'zi yechdi","keldi",[70,45],false,
+        "Ko'pchilik masalani mustaqil yechdi","Har bir o'quvchiga mustaqil yechish uchun kamida 10 daqiqa ajratish."],
+      ["m_togri","Masalani to'g'ri yechgan","tekshirilgani","m_yech",[75,50],false,
+        "Yechimlar asosan to'g'ri chiqdi","Eng ko'p uchragan xatoni doskada butun sinf bilan tahlil qilish."]
+    ],
+    yns:[
+      ["m_yol","Yechim yo'li doskada tahlil qilindi","Yechim yo'li tahlil qilindi","Javobni eshitgach «qanday topding?» deb so'rash."],
+      ["m_ogz","Og'zaki hisob mashqi o'tkazildi","Og'zaki hisob mashqi bor edi","Dars boshida 3 daqiqalik og'zaki hisob o'tkazish."]
+    ]},
+  ingliz: {name:"Ingliz tili", fanlar:["Ingliz tili"], nums:TIL_NUM, yns:TIL_YN},
+  rus: {name:"Rus tili", fanlar:["Rus tili"], nums:TIL_NUM, yns:TIL_YN},
+  boshlangich: {name:"Boshlang'ich sinf", fanlar:["O'qish savodxonligi","Matematika","Tabiiy fanlar","Tarbiya","Ona tili"],
+    nums:[
+      ["b_alm","Faoliyat almashgan marta","har 10-15 daqiqada bir marta",null,[3,2],false,
+        "Faoliyat muntazam almashib turdi","Har 10-15 daqiqada faoliyat turini almashtirish."],
+      ["b_oyin","Harakatli o'yin yoki jismoniy daqiqa","soni",null,[1,1],false,
+        "Jismoniy daqiqa o'tkazildi","Darsga bitta qisqa harakatli o'yin qo'shish."],
+      ["b_doska","Doskada yoki gilamchada ishlagan","navbat bilan chiqdi","keldi",[60,35],false,
+        "Bolalarning ko'pchiligi navbat bilan ishtirok etdi","Navbat jadvalini tuzib, har darsda boshqa bolalarni chiqarish."]
+    ],
+    yns:[
+      ["b_korg","Ko'rgazmali material ishlatildi","Ko'rgazmali material bor edi","Mavzuga mos rasm, kartochka yoki buyum tayyorlash."],
+      ["b_magt","Har bir bola kamida bir marta maqtaldi","Bolalar rag'batlantirildi","Maqtovni aniq aytish: «qoyil» emas, «sen bu yerda to'g'ri hisoblading»."]
+    ]},
+  it: {name:"IT (Informatika)", fanlar:["Informatika (IT)"],
+    nums:[
+      ["i_komp","Xonadagi ishlaydigan kompyuter","soni",null,null,false,"",""],
+      ["i_ishl","Kompyuterda ishlagan o'quvchi","klaviatura oldida o'zi ishladi","keldi",[85,60],false,
+        "Deyarli har bir o'quvchi kompyuterda ishladi","Kompyuter yetmasa, juftlikda navbat bilan ishlash tartibini kiritish."],
+      ["i_tugat","Topshiriqni oxirigacha bajargan","saqlangan va tekshirilgan","i_ishl",[75,50],false,
+        "Amaliy topshiriq oxirigacha bajarildi","Topshiriqni kichik qadamlarga bo'lib, har qadamni tekshirib borish."]
+    ],
+    yns:[
+      ["i_xavf","Texnika xavfsizligi eslatildi","Texnika xavfsizligi eslatildi","Dars boshida 1 daqiqalik xavfsizlik eslatmasi."],
+      ["i_tek","Ish kompyuterda tekshirildi va baholandi","Amaliy ish joyida tekshirildi","Har bir o'quvchining ekranini ko'rib, bahoni joyida aytish."]
+    ]},
+  umumiy: {name:"Boshqa fanlar", fanlar:["Tarix","Geografiya","Biologiya","Fizika","Kimyo","Ona tili","Adabiyot","Jismoniy tarbiya","Boshqa fan"],
+    nums:[], yns:[]}
+};
+
+var N = {royxat:24, keldi:20, kech:2, qurol:17, uyvaz:14, faol:11, doska:7, togri:12, m_yech:14, m_togri:9};
+var Y = {mavzu:2, maqsad:2, uyvTek:0, uyvBer:2, vaqtBosh:2, vaqtYak:0, baho:2, m_yol:0, m_ogz:2};
+var dirty = {xul:false, good:false, tip:false};
+var CUR = "matematika";
+
+var $ = function(id){ return document.getElementById(id) };
+
+/* ---- Tema: yorug', qorong'u yoki tizimniki ---- */
+function setTheme(t){
+  if(t === "auto") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", t);
+  document.querySelectorAll("button[data-th]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.th === t) });
+  try{ localStorage.setItem("dt-tema", t) }catch(e){}
+}
+document.querySelectorAll("button[data-th]").forEach(function(b){
+  b.onclick = function(){ setTheme(b.dataset.th) };
+});
+(function(){
+  var t = "auto";
+  try{ t = localStorage.getItem("dt-tema") || "auto" }catch(e){}
+  setTheme(t === "light" || t === "dark" ? t : "auto");
+})();
+
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;") }
+function dep(){ return DEPT[CUR] || DEPT.umumiy }
+function nums(){ return BASE_NUM.concat(dep().nums) }
+function yns(){ return BASE_YN.concat(dep().yns) }
+function pct(a,b){ return (b > 0 && a != null) ? Math.round(a*100/b) : null }
+function base(r){ return r[3] ? N[r[3]] : null }
+function numPct(r){ return r[3] ? pct(N[r[0]], base(r)) : null }
+function numLevel(r){
+  var th = r[4]; if(!th) return null;
+  var val = r[3] ? numPct(r) : N[r[0]];
+  if(val == null) return null;
+  if(r[5]) return val <= th[0] ? 2 : (val <= th[1] ? 1 : 0);
+  return val >= th[0] ? 2 : (val >= th[1] ? 1 : 0);
+}
+function col(v){ return v===2 ? "var(--ok)" : v===1 ? "var(--mid)" : "var(--bad)" }
+function grade(p){
+  if(p>=85) return ["A'lo dars","var(--ok)"];
+  if(p>=70) return ["Yaxshi dars","var(--ok)"];
+  if(p>=50) return ["Qoniqarli dars","var(--mid)"];
+  return ["Yordam kerak","var(--bad)"];
+}
+function score(){
+  var s = 0, n = 0, miss = 0;
+  nums().forEach(function(r){ if(!r[4]) return; var l = numLevel(r); if(l == null) miss++; else { s += l; n++ } });
+  yns().forEach(function(r){ if(Y[r[0]] == null) miss++; else { s += Y[r[0]]; n++ } });
+  return {pct: n ? Math.round(s*100/(n*2)) : 0, done: n, all: n + miss};
+}
+function dateText(){
+  if(!$("m-date").value) return "sana ko'rsatilmagan";
+  return new Date($("m-date").value).toLocaleDateString("uz-UZ",{day:"numeric",month:"long",year:"numeric"});
+}
+function metaText(){
+  var t = $("m-time").value.trim();
+  return $("m-subject").value + " · " + $("m-class").value + " · " + dateText() + (t ? " · " + t : "")
+    + " · mavzu: " + ($("m-topic").value.trim() || "ko'rsatilmagan")
+    + " · tahlilchi: " + ($("m-method").value.trim() || "—");
+}
+function collect(){
+  var good = [], tip = [], weak = [];
+  nums().forEach(function(r){
+    if(!r[4]) return;
+    var l = numLevel(r); if(l == null) return;
+    if(l === 2){ if(r[6]) good.push(r[6]) } else { if(r[7]) tip.push([l, r[7]]); weak.push(r[1].toLowerCase()) }
+  });
+  yns().forEach(function(r){
+    if(Y[r[0]] === 2){ if(r[2]) good.push(r[2]) }
+    else if(Y[r[0]] === 0){ if(r[3]) tip.push([0, r[3]]); weak.push(r[1].toLowerCase()) }
+  });
+  tip.sort(function(a,b){ return a[0]-b[0] });
+  return {good: good, tip: tip.map(function(t){ return t[1] }), weak: weak};
+}
+function makeXulosa(){
+  var sc = score(), g = grade(sc.pct), c = collect();
+  var s = ($("m-teacher").value.trim() || "O'qituvchi") + "ning " + $("m-class").value + " sinfdagi «"
+    + ($("m-topic").value.trim() || "mavzu ko'rsatilmagan") + "» mavzusidagi " + $("m-subject").value.toLowerCase()
+    + " darsi " + dateText() + " kuni kuzatildi: " + sc.pct + "% — " + g[0].toLowerCase() + ".";
+  if(N.keldi != null && N.royxat) s += " Darsda " + N.royxat + " o'quvchidan " + N.keldi + " tasi qatnashdi"
+    + (N.faol != null ? ", shundan " + N.faol + " tasi faol ishladi" : "") + ".";
+  if(c.good.length) s += " Kuchli tomoni: " + c.good.slice(0,2).join("; ").toLowerCase() + ".";
+  if(c.weak.length) s += " E'tibor talab qiladi: " + c.weak.join(", ") + ".";
+  return s;
+}
+function autoFill(force){
+  var c = collect();
+  if(force === "good" || (!dirty.good && force == null)) $("t-good").value = c.good.slice(0,5).map(function(t){ return "• "+t }).join("\n");
+  if(force === "tip" || (!dirty.tip && force == null)) $("t-tip").value = c.tip.slice(0,5).map(function(t){ return "• "+t }).join("\n");
+  if(force === "xul" || (!dirty.xul && force == null)) $("t-xul").value = makeXulosa();
+  if(force) dirty[force] = false;
+}
+
+function drawSubjects(){
+  var d = dep(), cur = $("m-subject").value;
+  $("m-subject").innerHTML = d.fanlar.map(function(f){ return '<option>'+esc(f)+'</option>' }).join("");
+  if(d.fanlar.indexOf(cur) > -1) $("m-subject").value = cur;
+  $("r-kicker").textContent = "Dars tahlili · " + d.name;
+}
+function numRow(r){
+  return '<tr><td class="lab"><b>'+esc(r[1])+'</b><span>'+esc(r[2])+'</span></td>'
+    + '<td class="r"><input data-n="'+r[0]+'" type="number" min="0" inputmode="numeric" value="'+(N[r[0]]==null?"":N[r[0]])+'">'
+    + (r[3] ? ' <span class="of" id="of-'+r[0]+'"></span>' : '')+'</td>'
+    + '<td class="r"><span class="pc" id="pc-'+r[0]+'"></span></td></tr>';
+}
+function drawNums(){
+  var d = dep(), vis = function(r){ return !r[8] };
+  var rows = BASE_NUM.filter(vis).map(numRow).join("");
+  var ex = d.nums.filter(vis);
+  if(ex.length) rows += '<tr class="sep"><td colspan="3"><span>' + esc(d.name) + ' uchun</span></td></tr>' + ex.map(numRow).join("");
+  $("nums").innerHTML = rows;
+  refreshNums();
+}
+function refreshNums(){
+  nums().forEach(function(r){
+    var of = $("of-"+r[0]); if(of) of.textContent = "/ " + (base(r) == null ? "—" : base(r));
+    var el = $("pc-"+r[0]); if(!el) return;
+    var p = numPct(r), l = numLevel(r);
+    el.textContent = r[3] ? (p == null ? "—" : p + "%") : (r[4] ? (N[r[0]] == null ? "—" : "ta") : "");
+    el.style.color = l == null ? "var(--muted)" : col(l);
+  });
+  var kr = BASE_NUM[1], kl = numLevel(kr), kp = numPct(kr);
+  $("l-keldi").textContent = kp == null ? "" : kp + "%";
+  $("l-keldi").style.color = kl == null ? "var(--muted)" : col(kl);
+}
+function ynRow(r, first){
+  return '<div class="ynrow'+(first?" first":"")+'"><span>'+esc(r[1])+'</span><div class="yn">'
+    + '<button type="button" data-y="'+r[0]+'" data-v="2" aria-pressed="'+(Y[r[0]]===2)+'">Ha</button>'
+    + '<button type="button" data-y="'+r[0]+'" data-v="0" aria-pressed="'+(Y[r[0]]===0)+'">Yo\'q</button>'
+    + '</div></div>';
+}
+function drawYns(){
+  var d = dep(), html = BASE_YN.map(function(r,i){ return ynRow(r, i===0) }).join("");
+  if(d.yns.length) html += '<span class="seplab">' + esc(d.name) + ' uchun</span>' + d.yns.map(function(r){ return ynRow(r, true) }).join("");
+  $("yns").innerHTML = html;
+}
+function drawSummary(){
+  var sc = score(), g = grade(sc.pct);
+  autoFill();
+  $("done-txt").textContent = sc.done + "/" + sc.all + " band to'ldirildi";
+  $("score-txt").textContent = sc.done ? sc.pct + "%" : "—";
+  $("score-txt").style.color = sc.done ? g[1] : "var(--muted)";
+  $("s-pct").textContent = sc.done ? sc.pct + "%" : "—";
+  $("s-pct").style.color = sc.done ? g[1] : "var(--muted)";
+  $("s-pct").style.borderColor = sc.done ? g[1] : "var(--line)";
+  $("s-name").textContent = $("m-teacher").value.trim() || "O'qituvchi kiritilmagan";
+  $("s-sub").textContent = dep().name + " · " + $("m-subject").value + " · " + $("m-class").value + " · " + dateText();
+  $("s-grade").textContent = sc.done ? g[0] : "Baholanmagan";
+  $("s-grade").style.color = sc.done ? g[1] : "var(--muted)";
+  $("s-count").textContent = sc.done + "/" + sc.all + " band";
+}
+function drawForm(){ drawSubjects(); drawNums(); drawYns(); drawSummary() }
+
+document.querySelectorAll("button[data-dept]").forEach(function(b){
+  b.onclick = function(){
+    CUR = b.dataset.dept;
+    document.querySelectorAll("button[data-dept]").forEach(function(x){ x.setAttribute("aria-pressed", x.dataset.dept === CUR) });
+    drawForm();
+  };
+});
+$("m-subject").addEventListener("change", function(){ if(!dirty.xul) autoFill() });
+["royxat","keldi"].forEach(function(k){
+  $("m-"+k).addEventListener("input", function(){
+    N[k] = this.value === "" ? null : Math.max(0, parseInt(this.value, 10) || 0);
+    refreshNums(); drawSummary();
+  });
+});
+$("nums").addEventListener("input", function(e){
+  var i = e.target.closest("input[data-n]"); if(!i) return;
+  N[i.dataset.n] = i.value === "" ? null : Math.max(0, parseInt(i.value, 10) || 0);
+  refreshNums(); drawSummary();
+});
+$("yns").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-y]"); if(!b) return;
+  Y[b.dataset.y] = +b.dataset.v; drawYns(); drawSummary();
+});
+["t-xul","t-good","t-tip"].forEach(function(id){
+  $(id).addEventListener("input", function(){ dirty[id.split("-")[1]] = true });
+});
+document.querySelectorAll("button[data-re]").forEach(function(b){
+  b.onclick = function(){ autoFill(b.dataset.re) };
+});
+["m-teacher","m-class","m-topic","m-date","m-time","m-method"].forEach(function(id){
+  $(id).addEventListener("input", function(){ if(!dirty.xul) autoFill(); drawSummary() });
+});
+
+function lines(n){ var s = ""; for(var i=0;i<n;i++) s += '<div class="wline"></div>'; return s }
+function drawRes(){
+  var sc = score(), g = grade(sc.pct), wantLines = $("c-lines").checked;
+  $("r-teacher").textContent = $("m-teacher").value.trim() || "O'qituvchi";
+  $("r-sign").textContent = $("m-teacher").value.trim() || "";
+  $("r-sign2").textContent = $("m-method").value.trim() || "metodist";
+  $("r-meta").textContent = metaText();
+  $("r-pct").textContent = sc.pct + "%";
+  $("r-pct").style.color = g[1];
+  $("r-pill").textContent = g[0]; $("r-pill").style.background = g[1];
+  $("r-track").style.width = sc.pct + "%"; $("r-track").style.background = g[1];
+  $("r-figs").innerHTML = nums().filter(function(r){ return r[0] !== "royxat" }).map(function(r){
+    var l = numLevel(r), p = numPct(r), c = l == null ? "var(--line)" : col(l);
+    var val = N[r[0]] == null ? "—" : N[r[0]];
+    var txt = r[3] ? val + "/" + (base(r) == null ? "—" : base(r)) + (p == null ? "" : ' <small style="font-size:12.5px">('+p+'%)</small>') : val;
+    return '<div class="fig" style="border-left-color:'+c+'"><b style="color:'+(l==null?"var(--ink)":c)+'">'
+      + txt + '</b><span>'+esc(r[1])+'</span></div>';
+  }).join("");
+  var nn = $("n-note").value.trim();
+  $("r-nnote").innerHTML = nn ? '<div class="blk" style="margin-top:9px"><p>'+esc(nn)+'</p></div>'
+    : (wantLines ? '<div class="blk" style="margin-top:9px"><h4>Raqamlar bo\'yicha izoh</h4>'+lines(2)+'</div>' : "");
+  $("r-flags").innerHTML = yns().map(function(r){
+    var v = Y[r[0]], c = v == null ? "var(--muted)" : col(v);
+    return '<span class="flag" style="color:'+c+';border-color:'+c+'">'+(v===2?"✓ ":v===0?"✗ ":"")+esc(r[1])+'</span>';
+  }).join("");
+  $("r-xul").textContent = $("t-xul").value.trim() || "—";
+  var li = function(t){ return "<li>"+esc(t.replace(/^•\s*/,""))+"</li>" };
+  $("r-good").innerHTML = $("t-good").value.split("\n").filter(function(s){ return s.trim() }).map(li).join("") || "<li>—</li>";
+  $("r-tip").innerHTML = $("t-tip").value.split("\n").filter(function(s){ return s.trim() }).map(li).join("") || "<li>—</li>";
+  var ex = $("t-extra").value.trim();
+  $("r-extra").innerHTML = ex ? '<p>'+esc(ex)+'</p>' : (wantLines ? lines(3) : '<p>—</p>');
+  $("r-tnote").innerHTML = wantLines ? lines(3) : '<p>—</p>';
+}
+function show(res){
+  $("tab-form").setAttribute("aria-selected", !res);
+  $("tab-res").setAttribute("aria-selected", res);
+  ["deptbar","strip","sec-meta","sec-num","sec-yn","sec-sum"].forEach(function(id){ $(id).style.display = res ? "none" : "" });
+  $("view-res").style.display = res ? "flex" : "none";
+  if(res) drawRes();
+  window.scrollTo(0,0);
+}
+$("tab-form").onclick = function(){ show(false) };
+$("tab-res").onclick = function(){ show(true) };
+$("btn-show").onclick = function(){ show(true) };
+$("btn-back").onclick = function(){ show(false) };
+$("c-lines").onchange = function(){ if($("view-res").style.display === "flex") drawRes() };
+
+function plainText(){
+  var sc = score();
+  return ($("m-teacher").value.trim() || "O'qituvchi") + "\n" + dep().name + " · " + metaText() + "\n"
+    + sc.pct + "% — " + grade(sc.pct)[0]
+    + "\n\nRAQAMLAR\n" + nums().map(function(r){
+        var p = numPct(r);
+        return r[1] + ": " + (N[r[0]]==null?"—":N[r[0]]) + (r[3] ? "/" + (base(r)||"—") + (p==null?"":" ("+p+"%)") : "") }).join("\n")
+    + ($("n-note").value.trim() ? "\nIzoh: " + $("n-note").value.trim() : "")
+    + "\n\nBELGILAR\n" + yns().map(function(r){ return r[1] + ": " + (Y[r[0]]==null?"—":(Y[r[0]]===2?"Ha":"Yo'q")) }).join("\n")
+    + "\n\nXULOSA\n" + $("t-xul").value
+    + "\n\nNIMASI YAXSHI BO'LDI\n" + $("t-good").value
+    + "\n\nKEYINGI DARSDA\n" + $("t-tip").value
+    + ($("t-extra").value.trim() ? "\n\nQO'SHIMCHA MA'LUMOT\n" + $("t-extra").value.trim() : "");
+}
+$("btn-copy").onclick = function(){
+  var b = $("btn-copy");
+  try{
+    navigator.clipboard.writeText(plainText()).then(function(){ b.textContent = "Nusxalandi" },
+      function(){ b.textContent = "Nusxalab bo'lmadi" });
+  }catch(e){ b.textContent = "Nusxalab bo'lmadi" }
+};
+
+/* ---- PDF va PNG ---- */
+var downloads = null;
+function fileName(ext){
+  var s = ($("m-date").value || "sana") + "_" + ($("m-teacher").value.trim() || "oqituvchi") + "_" + ($("m-class").value.trim() || "sinf");
+  return s.replace(/[^A-Za-z0-9_.\- ]/g, "").replace(/\s+/g, "-") + "_dars-tahlili." + ext;
+}
+function msg(t){ $("dl-msg").textContent = t }
+function errText(e){
+  var c = e && e.code;
+  if(c === "declined") return "Saqlash bekor qilindi.";
+  if(c === "host_unavailable") return "Bu ilovada fayl saqlanmaydi — brauzerda ochib ko'ring.";
+  if(c === "rate_limited") return "Biroz kutib, qaytadan bosing.";
+  if(c === "too_large") return "Fayl juda katta chiqdi.";
+  return "Saqlab bo'lmadi.";
+}
+function shoot(){
+  var el = $("paper");
+  el.classList.add("shot");
+  return html2canvas(el, {scale: 2, backgroundColor: "#ffffff", useCORS: true, windowWidth: 900})
+    .then(function(cv){ el.classList.remove("shot"); return cv },
+          function(err){ el.classList.remove("shot"); throw err });
+}
+/* Artifact ichida platformaning saqlash oynasi, oddiy saytda (Vercel) brauzerning o'zi */
+function saveFile(name, blob){
+  if(downloads) return downloads.save({filename: name, data: blob});
+  var url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); a.remove() }, 1000);
+  return Promise.resolve();
+}
+$("btn-png").onclick = function(){
+  msg("Rasm tayyorlanmoqda…");
+  shoot().then(function(cv){
+    return new Promise(function(res){ cv.toBlob(function(b){ res(b) }, "image/png") });
+  }).then(function(blob){
+    return saveFile(fileName("png"), blob);
+  }).then(function(){ msg("PNG saqlandi.") }, function(e){ msg(errText(e)) });
+};
+$("btn-pdf").onclick = function(){
+  msg("PDF tayyorlanmoqda…");
+  shoot().then(function(cv){
+    var img = cv.toDataURL("image/jpeg", 0.92);
+    var pdf = new window.jspdf.jsPDF({unit: "mm", format: "a4", orientation: "portrait"});
+    var m = 8, pw = 210, ph = 297, iw = pw - 2*m, ih = cv.height * iw / cv.width, step = ph - 2*m, y = 0, first = true;
+    while(y < ih - 0.5){
+      if(!first) pdf.addPage();
+      pdf.addImage(img, "JPEG", m, m - y, iw, ih);
+      y += step; first = false;
+    }
+    return saveFile(fileName("pdf"), pdf.output("blob"));
+  }).then(function(){ msg("PDF saqlandi.") }, function(e){ msg(errText(e)) });
+};
+if(window.claude && window.claude.use){
+  window.claude.use("downloads").then(function(d){ if(d) downloads = d }, function(){});
+}else{
+  $("btn-print").hidden = false;
+  $("btn-print").onclick = function(){ window.print() };
+}
+drawForm();
+</script>
+</body>
+</html>
