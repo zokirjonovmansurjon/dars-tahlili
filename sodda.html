@@ -395,6 +395,27 @@ var DEPT = {
 
 var N = {};
 var Y = {};
+/* "E'tibor talab qiladi" ro'yxati uchun inkor shakli: savol tasdiqda yozilgan,
+   lekin javob Yo'q bo'lsa xulosada ham inkorda turishi kerak. */
+var WEAK = {
+  keldi:"darsga qatnashuv past", kech:"kech kirgan o'quvchilar bor",
+  qurol:"o'quv qurollari to'liq emas", uyvaz:"uy vazifasini hamma bajarib kelmagan",
+  faol:"o'quvchilar faolligi past", togri:"yakuniy topshiriq natijasi past",
+  mavzu:"dars mavzusi aytilmadi", maqsad:"dars maqsadi e'lon qilinmadi",
+  uyvTek:"uy vazifasi tekshirilmadi", uyvBer:"yangi uy vazifasi tushuntirib berilmadi",
+  vaqtBosh:"dars qo'ng'iroq bilan boshlanmadi", vaqtYak:"dars o'z vaqtida yakunlanmadi",
+  baho:"baholar izohlanmadi",
+  m_yech:"mustaqil masala yechganlar kam", m_togri:"masalalar ko'pincha noto'g'ri yechilgan",
+  m_yol:"yechim yo'li doskada tahlil qilinmadi", m_ogz:"og'zaki hisob mashqi o'tkazilmadi",
+  t_til:"chet tilida o'tgan vaqt kam", t_gap:"og'zaki gapirgan o'quvchi kam",
+  t_audio:"audio yoki video material ishlatilmadi", t_kors:"ko'rsatmalar o'rganilayotgan tilda berilmadi",
+  b_alm:"faoliyat kam almashdi", b_oyin:"harakatli o'yin yoki jismoniy daqiqa bo'lmadi",
+  b_doska:"doskada ishlagan bolalar kam", b_korg:"ko'rgazmali material ishlatilmadi",
+  b_magt:"bolalar yetarli rag'batlantirilmadi",
+  i_ishl:"kompyuterda ishlagan o'quvchilar kam", i_tugat:"topshiriqni tugatganlar kam",
+  i_xavf:"texnika xavfsizligi eslatilmadi", i_tek:"amaliy ish joyida tekshirilmadi"
+};
+function weakText(id, nom){ return WEAK[id] || nom.toLowerCase() }
 var dirty = {xul:false, good:false, tip:false};
 var DUR = 45;
 var CUR = "matematika";
@@ -464,11 +485,11 @@ function collect(){
   nums().forEach(function(r){
     if(!r[4]) return;
     var l = numLevel(r); if(l == null) return;
-    if(l === 2){ if(r[6]) good.push(r[6]) } else { if(r[7]) tip.push([l, r[7]]); weak.push(r[1].toLowerCase()) }
+    if(l === 2){ if(r[6]) good.push(r[6]) } else { if(r[7]) tip.push([l, r[7]]); weak.push(weakText(r[0], r[1])) }
   });
   yns().forEach(function(r){
     if(Y[r[0]] === 2){ if(r[2]) good.push(r[2]) }
-    else if(Y[r[0]] === 0){ if(r[3]) tip.push([0, r[3]]); weak.push(r[1].toLowerCase()) }
+    else if(Y[r[0]] === 0){ if(r[3]) tip.push([0, r[3]]); weak.push(weakText(r[0], r[1])) }
   });
   tip.sort(function(a,b){ return a[0]-b[0] });
   return {good: good, tip: tip.map(function(t){ return t[1] }), weak: weak};
