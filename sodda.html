@@ -434,9 +434,13 @@ function score(){
   yns().forEach(function(r){ if(Y[r[0]] == null) miss++; else { s += Y[r[0]]; n++ } });
   return {pct: n ? Math.round(s*100/(n*2)) : 0, done: n, all: n + miss};
 }
+var OYLAR = ["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentabr","oktabr","noyabr","dekabr"];
 function dateText(){
-  if(!$("m-date").value) return "sana ko'rsatilmagan";
-  return new Date($("m-date").value).toLocaleDateString("uz-UZ",{day:"numeric",month:"long",year:"numeric"});
+  var v = $("m-date").value;
+  if(!v) return "sana ko'rsatilmagan";
+  var p = v.split("-");
+  if(p.length !== 3) return v;
+  return (+p[2]) + "-" + OYLAR[(+p[1]) - 1] + ", " + p[0];
 }
 function metaText(){
   var t = $("m-time").value.trim();
@@ -530,7 +534,8 @@ function drawSummary(){
   $("s-pct").style.color = sc.done ? g[1] : "var(--muted)";
   $("s-pct").style.borderColor = sc.done ? g[1] : "var(--line)";
   $("s-name").textContent = $("m-teacher").value.trim() || "O'qituvchi kiritilmagan";
-  $("s-sub").textContent = dep().name + " · " + $("m-subject").value + " · " + $("m-class").value + " · " + dateText();
+  var dn = dep().name, fn = $("m-subject").value;
+  $("s-sub").textContent = (dn === fn ? fn : dn + " · " + fn) + " · " + $("m-class").value + " · " + dateText();
   $("s-grade").textContent = sc.done ? g[0] : "Baholanmagan";
   $("s-grade").style.color = sc.done ? g[1] : "var(--muted)";
   $("s-count").textContent = sc.done + "/" + sc.all + " band";
