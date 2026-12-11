@@ -542,7 +542,8 @@ function drawSummary(){
   $("s-pct").style.borderColor = sc.done ? g[1] : "var(--line)";
   $("s-name").textContent = $("m-teacher").value.trim() || "O'qituvchi kiritilmagan";
   var dn = dep().name, fn = $("m-subject").value;
-  $("s-sub").textContent = (dn === fn ? fn : dn + " · " + fn) + " · " + $("m-class").value + " · " + dateText();
+  $("s-sub").textContent = [dn === fn ? fn : dn + " · " + fn, $("m-class").value.trim(), dateText()]
+    .filter(function(x){ return x }).join(" · ");
   $("s-grade").textContent = sc.done ? g[0] : "Baholanmagan";
   $("s-grade").style.color = sc.done ? g[1] : "var(--muted)";
   $("s-count").textContent = sc.done + "/" + sc.all + " band";
