@@ -112,15 +112,15 @@ textarea.note{width:100%;font:inherit;color:var(--ink);background:var(--paper);b
   <h2>Asosiy ma'lumotlar</h2>
   <p class="hint">Yulduzchali maydonlar majburiy. Boshqasi &mdash; faqat shu yettita.</p>
   <div class="grid">
-    <label class="f">O'qituvchi (F.I.O.) <span class="req">*</span><input id="m-teacher" placeholder="Familiya Ism" value="Karimova Dilnoza"></label>
+    <label class="f">O'qituvchi (F.I.O.) <span class="req">*</span><input id="m-teacher" placeholder="Familiya Ism"></label>
     <label class="f">Fan <span class="req">*</span><select id="m-subject"></select></label>
-    <label class="f">Sinf<input id="m-class" placeholder="7-B" value="7-B"></label>
-    <label class="f">Sana <span class="req">*</span><input id="m-date" type="date" value="2026-11-07"></label>
-    <label class="f">Dars mavzusi<input id="m-topic" value="Tenglamalar"></label>
-    <label class="f">Dars vaqti<input id="m-time" placeholder="3-soat, 10:20" value="3-soat, 10:20"></label>
-    <label class="f">O'quvchilar soni<input id="m-royxat" type="number" min="0" inputmode="numeric" value="24"></label>
-    <label class="f">Qatnashgan o'quvchi <span class="live" id="l-keldi"></span><input id="m-keldi" type="number" min="0" inputmode="numeric" value="20"></label>
-    <label class="f">Darsga kirgan metodist<input id="m-method" value="Matematika metodisti"></label>
+    <label class="f">Sinf<input id="m-class" placeholder="7-B"></label>
+    <label class="f">Sana <span class="req">*</span><input id="m-date" type="date"></label>
+    <label class="f">Dars mavzusi<input id="m-topic" placeholder="Dars mavzusi"></label>
+    <label class="f">Dars vaqti<input id="m-time" placeholder="3-soat, 10:20"></label>
+    <label class="f">O'quvchilar soni<input id="m-royxat" type="number" min="0" inputmode="numeric"></label>
+    <label class="f">Qatnashgan o'quvchi <span class="live" id="l-keldi"></span><input id="m-keldi" type="number" min="0" inputmode="numeric"></label>
+    <label class="f">Darsga kirgan metodist<input id="m-method" placeholder="Metodist F.I.O."></label>
   </div>
   <p class="deptnote">Yo'nalish shu yerda so'ralmaydi: u metodist profilidan olinadi. Matematika metodisti kirsa, matematika varaqasi ochiladi. «O'quvchilar soni» va «Qatnashgan o'quvchi» quyidagi barcha foizlarning asosi &mdash; bir marta yoziladi.</p>
 </section>
@@ -384,8 +384,8 @@ var DEPT = {
     nums:[], yns:[]}
 };
 
-var N = {royxat:24, keldi:20, kech:2, qurol:17, uyvaz:14, faol:11, doska:7, togri:12, m_yech:14, m_togri:9};
-var Y = {mavzu:2, maqsad:2, uyvTek:0, uyvBer:2, vaqtBosh:2, vaqtYak:0, baho:2, m_yol:0, m_ogz:2};
+var N = {};
+var Y = {};
 var dirty = {xul:false, good:false, tip:false};
 var CUR = "matematika";
 
@@ -475,6 +475,13 @@ function makeXulosa(){
 }
 function autoFill(force){
   var c = collect();
+  if(score().done === 0){
+    if(force === "good" || !dirty.good) $("t-good").value = "";
+    if(force === "tip" || !dirty.tip) $("t-tip").value = "";
+    if(force === "xul" || !dirty.xul) $("t-xul").value = "";
+    if(force) dirty[force] = false;
+    return;
+  }
   if(force === "good" || (!dirty.good && force == null)) $("t-good").value = c.good.slice(0,5).map(function(t){ return "• "+t }).join("\n");
   if(force === "tip" || (!dirty.tip && force == null)) $("t-tip").value = c.tip.slice(0,5).map(function(t){ return "• "+t }).join("\n");
   if(force === "xul" || (!dirty.xul && force == null)) $("t-xul").value = makeXulosa();
@@ -582,10 +589,11 @@ function drawRes(){
   $("r-sign").textContent = $("m-teacher").value.trim() || "";
   $("r-sign2").textContent = $("m-method").value.trim() || "metodist";
   $("r-meta").textContent = metaText();
-  $("r-pct").textContent = sc.pct + "%";
-  $("r-pct").style.color = g[1];
-  $("r-pill").textContent = g[0]; $("r-pill").style.background = g[1];
-  $("r-track").style.width = sc.pct + "%"; $("r-track").style.background = g[1];
+  $("r-pct").textContent = sc.done ? sc.pct + "%" : "—";
+  $("r-pct").style.color = sc.done ? g[1] : "var(--muted)";
+  $("r-pill").textContent = sc.done ? g[0] : "Baholanmagan";
+  $("r-pill").style.background = sc.done ? g[1] : "var(--muted)";
+  $("r-track").style.width = (sc.done ? sc.pct : 0) + "%"; $("r-track").style.background = g[1];
   $("r-figs").innerHTML = nums().filter(function(r){ return r[0] !== "royxat" }).map(function(r){
     var l = numLevel(r), p = numPct(r), c = l == null ? "var(--line)" : col(l);
     var val = N[r[0]] == null ? "—" : N[r[0]];
@@ -702,6 +710,12 @@ if(window.claude && window.claude.use){
   $("btn-print").hidden = false;
   $("btn-print").onclick = function(){ window.print() };
 }
+/* Sana bugungi kun bilan ochiladi */
+(function(){
+  if($("m-date").value) return;
+  var d = new Date(), p = function(n){ return (n < 10 ? "0" : "") + n };
+  $("m-date").value = d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate());
+})();
 drawForm();
 </script>
 </body>
