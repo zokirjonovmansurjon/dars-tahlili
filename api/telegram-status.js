@@ -9,6 +9,9 @@ module.exports = async function handler(req, res) {
     TELEGRAM_BOT_TOKEN: token ? "bor (" + token.length + " belgi)" : "YO'Q",
     TELEGRAM_CHAT_ID: chatId ? "bor (" + chatId + ")" : "YO'Q",
     muhit: process.env.VERCEL_ENV || "noma'lum",
+    node: process.version,
+    fetchBor: typeof fetch === "function",
+    formDataBor: typeof FormData === "function",
     deploy: (process.env.VERCEL_GIT_COMMIT_SHA || "").slice(0, 7) || "noma'lum"
   };
 
@@ -41,7 +44,7 @@ module.exports = async function handler(req, res) {
     out.xulosa = "Hammasi joyida — «Telegramga yuborish» tugmasi ishlashi kerak.";
     res.status(200).json(out);
   } catch (e) {
-    out.xulosa = "Telegramga ulanib bo'lmadi.";
+    out.xulosa = "Telegramga ulanib bo'lmadi: " + (e && e.message ? e.message : String(e));
     res.status(200).json(out);
   }
 };
