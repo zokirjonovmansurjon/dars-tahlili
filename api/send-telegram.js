@@ -26,9 +26,13 @@ module.exports = async function handler(req, res) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
   if (!token || !chatId) {
+    const yoq = [];
+    if (!token) yoq.push("TELEGRAM_BOT_TOKEN");
+    if (!chatId) yoq.push("TELEGRAM_CHAT_ID");
     res.status(500).json({
       ok: false,
-      error: "Bot sozlanmagan: Vercel'da TELEGRAM_BOT_TOKEN va TELEGRAM_CHAT_ID qo'shilmagan."
+      error: "Bot sozlanmagan. Vercel'da yo'q: " + yoq.join(", ")
+        + ". Qo'shgandan keyin Deployments -> Redeploy qilish shart. Tekshirish: /api/telegram-status"
     });
     return;
   }
